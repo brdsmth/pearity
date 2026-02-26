@@ -335,10 +335,10 @@ class RunContext:
         with open(index_dir / "runs.idx", "a") as fh:
             fh.write(entry + "\n")
 
-        # Update branch ref
-        ref_dir = self._pearity_dir / "refs" / "heads"
-        ref_dir.mkdir(parents=True, exist_ok=True)
-        (ref_dir / self.branch).write_text(run_id)
+        # Update branch ref (branch name may contain '/' for namespaced branches)
+        ref_file = self._pearity_dir / "refs" / "heads" / self.branch
+        ref_file.parent.mkdir(parents=True, exist_ok=True)
+        ref_file.write_text(run_id)
 
         print(
             f"[pearity] Run captured: {run_id[:12]}... "
