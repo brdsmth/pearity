@@ -1,0 +1,16 @@
+[package]
+name = "pearity-providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pearity-core = { path = "../pearity-core" }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+tokio        = { workspace = true }
+anyhow       = { workspace = true }
+thiserror    = { workspace = true }
+reqwest      = { workspace = true }
+tracing      = { workspace = true }
+chrono       = { workspace = true }

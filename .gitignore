@@ -1,0 +1,53 @@
+# ── Rust ─────────────────────────────────────────────────────────────────────
+/target/
+# Keep Cargo.lock — workspace contains a binary crate (pearity-cli)
+
+# ── Python SDK ───────────────────────────────────────────────────────────────
+sdks/python/.venv/
+sdks/python/__pycache__/
+sdks/python/**/__pycache__/
+sdks/python/*.egg-info/
+sdks/python/dist/
+sdks/python/build/
+sdks/python/.pytest_cache/
+sdks/python/.mypy_cache/
+sdks/python/.ruff_cache/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# ── TypeScript SDK ────────────────────────────────────────────────────────────
+sdks/typescript/node_modules/
+sdks/typescript/dist/
+
+# ── Web UI (future) ───────────────────────────────────────────────────────────
+ui/node_modules/
+ui/dist/
+ui/.vite/
+
+# ── Pearity local data ────────────────────────────────────────────────────────
+# Don't commit .pearity/ run data from development
+.pearity/
+
+# ── Credentials & secrets ─────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── OS & editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Docs build output ─────────────────────────────────────────────────────────
+docs/book/
+
+# ── Test/bench artifacts ──────────────────────────────────────────────────────
+/tmp/
+pearity-smoke/

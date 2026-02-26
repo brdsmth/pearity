@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "pearity"
+version = "0.1.0"
+description = "Version control for AI execution traces"
+requires-python = ">=3.10"
+license = {text = "MIT OR Apache-2.0"}
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pearity*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

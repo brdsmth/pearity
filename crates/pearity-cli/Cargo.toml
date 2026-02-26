@@ -1,0 +1,21 @@
+[package]
+name = "pearity-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "pearity"
+path = "src/main.rs"
+
+[dependencies]
+pearity-core     = { path = "../pearity-core" }
+pearity-sdk-core = { path = "../pearity-sdk-core" }
+clap             = { workspace = true }
+tokio            = { workspace = true }
+anyhow           = { workspace = true }
+serde_json       = { workspace = true }
+chrono           = { workspace = true }
+colored          = { workspace = true }
+tracing          = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
