@@ -84,7 +84,7 @@ export default function DiffView({ diff }: Props) {
                 : 'text-gray-400'
               }`}>{String(sd['diff_type'])}</span>
               <span className="font-mono text-xs text-gray-500">
-                {String((sd['step_a'] as Record<string, string> | undefined)?.['0'] ?? (sd['step_b'] as Record<string, string> | undefined)?.['0'] ?? '').slice(0, 8)}
+                {String(sd['step_a'] ?? sd['step_b'] ?? '').slice(0, 7)}
               </span>
             </div>
           ))}
