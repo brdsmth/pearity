@@ -20,7 +20,7 @@ sdks/python/.ruff_cache/
 sdks/typescript/node_modules/
 sdks/typescript/dist/
 
-# ── Web UI (future) ───────────────────────────────────────────────────────────
+# ── Web UI ────────────────────────────────────────────────────────────────────
 ui/node_modules/
 ui/dist/
 ui/.vite/
@@ -47,6 +47,7 @@ Thumbs.db
 
 # ── Docs build output ─────────────────────────────────────────────────────────
 docs/book/
+docs/llms-full.txt
 
 # ── Test/bench artifacts ──────────────────────────────────────────────────────
 /tmp/

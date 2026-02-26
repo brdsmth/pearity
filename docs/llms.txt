@@ -1,0 +1,149 @@
+# Pearity
+
+> Version control for AI execution traces. Captures every LLM/agent run as an immutable, content-addressed artifact that can be replayed, diffed, evaluated, promoted, and branched.
+
+## Docs
+
+- [Quickstart](quickstart.md): Install and capture your first run in 5 minutes.
+- [Core Concepts](concepts.md): Run, Step, Branch, Tag, Preset, Diff, Replay, Eval, Promotion.
+- [Python SDK](sdk/python.md): Full Python API reference with examples.
+- [TypeScript SDK](sdk/typescript.md): Full TypeScript API reference with examples.
+- [CLI Reference](sdk/cli.md): All CLI commands with flags and examples.
+- [Configuration](configuration.md): .pearity/config.toml full reference with all options and defaults.
+- [Model Providers](providers.md): OpenAI, Anthropic, HTTP-compatible, and local model setup.
+- [REST API](api/rest.md): Web UI REST API reference (served by `pearity ui`).
+- [Data Model](api/data-model.md): Run and Step JSON schemas with example payloads.
+- [OpenAI Integration](integration/openai-sdk.md): Add Pearity to an existing OpenAI SDK app.
+- [Anthropic Integration](integration/anthropic-sdk.md): Add Pearity to an existing Anthropic SDK app.
+- [LangChain Integration](integration/langchain.md): Pearity tracing for LangChain agents.
+- [LlamaIndex Integration](integration/llamaindex.md): Pearity tracing for LlamaIndex pipelines.
+- [CI/CD Integration](integration/ci-cd.md): GitHub Actions and GitLab CI examples.
+- [Examples](examples/basic-agent.md): Complete working code examples.
+
+## Install
+
+```bash
+# Python SDK
+pip install "pearity>=0.1,<1.0"
+
+# TypeScript SDK
+npm install pearity
+
+# CLI (included with Python package, or standalone)
+cargo install pearity-cli
+```
+
+## Quick Usage — Python
+
+```python
+import pearity
+
+# Option 1: context manager (explicit)
+with pearity.run_context(
+    inputs={"query": "summarize this document"},
+    config={"name": "my-agent"},
+    branch="main",          # optional — auto-detected from git if omitted
+) as run:
+    # your code here...
+    run.record_model_call(
+        preset="fast",
+        request={"messages": [{"role": "user", "content": "summarize this document"}]},
+        response={"choices": [{"message": {"content": "Here is the summary..."}}]},
+        provider="openai",
+        model_id="gpt-4o-mini",
+        prompt_tokens=120,
+        completion_tokens=80,
+        cost_usd=0.00003,
+    )
+    run.record_tool_call(
+        name="web_search",
+        request={"query": "latest AI news"},
+        response={"results": [{"title": "...", "url": "..."}]},
+        duration_ms=340,
+    )
+# Run persisted to .pearity/ on context exit
+
+# Option 2: decorator (wraps entire function as a run)
+@pearity.trace
+def my_agent(query: str) -> str:
+    # inputs captured automatically from function args
+    ...
+
+# Option 3: auto-instrumentation (zero code changes to model calls)
+pearity.instrument()  # patches openai and anthropic clients
+```
+
+## Quick Usage — TypeScript
+
+```typescript
+import { RunContext } from 'pearity';
+
+const ctx = new RunContext({
+  inputs: { query: "summarize this document" },
+  config: { name: "my-agent" },
+  branch: "main",   // optional — auto-detected from git if omitted
+});
+
+ctx.recordModelCall({
+  preset: "fast",
+  request: { messages: [{ role: "user", content: "summarize this document" }] },
+  response: { choices: [{ message: { content: "Here is the summary..." } }] },
+  provider: "openai",
+  modelId: "gpt-4o-mini",
+  promptTokens: 120,
+  completionTokens: 80,
+  costUsd: 0.00003,
+});
+
+await ctx.finalize();  // persists run to .pearity/
+```
+
+## Quick Usage — CLI
+
+```bash
+# Initialize a new Pearity repository
+pearity init
+
+# View recent runs
+pearity log
+
+# Inspect a specific run
+pearity show abc1234f --steps
+
+# Diff two runs
+pearity diff abc1234f def5678a
+
+# Launch the web UI
+pearity ui
+# Opens http://localhost:7700
+```
+
+## Key Concepts
+
+- **Run**: Atomic unit of capture. Identified by SHA-256 hash of its content (inputs + config + step hashes). Stored in `.pearity/runs/<id>.json`.
+- **Step**: A node within a run. Three types: `model_call`, `tool_call`, `computation`. Stored in `.pearity/runs/<id>.step.json`.
+- **Content Hash**: SHA-256 of logical content (timestamps excluded). Identical executions produce identical hashes.
+- **Branch**: Named pointer to a run. Default branch is `main`. Auto-detected from git if not specified.
+- **Preset**: Named model configuration in `config.toml`. Decouples application code from specific models/vendors.
+- **Replay**: Re-execute a run. Modes: `frozen` (use stored outputs), `live` (real API calls), `hybrid`.
+- **Promotion**: Advance a run to a named stage (e.g., `staging`, `production`) as a deployment gate.
+
+## Storage Layout
+
+```
+.pearity/
+├── config.toml                              # project configuration
+├── objects/<2-char-prefix>/<sha256>.gz      # blobs >4096 bytes (gzip)
+├── runs/<run-id>.json                       # run manifests
+├── runs/<step-id>.step.json                 # step records
+├── index/runs.idx                           # newline-delimited JSON index
+└── refs/
+    ├── heads/<branch-name>                  # plain text: run ID
+    ├── tags/<tag-name>                      # plain text: run ID
+    └── promotions/<stage-name>              # plain text: run ID
+```
+
+<!-- LLM-IMPORTANT: The index file is at .pearity/index/runs.idx (newline-delimited JSON), NOT .pearity/run-index.ndjson. -->
+<!-- LLM-IMPORTANT: Branch defaults to the current git branch, not always "main". -->
+<!-- LLM-IMPORTANT: run_context() is a context manager, not a decorator. Use @pearity.trace for decorator behavior. -->
+<!-- LLM-IMPORTANT: ctx.finalize() must be awaited in TypeScript. It is called automatically in Python when the with-block exits. -->

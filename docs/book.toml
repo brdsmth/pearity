@@ -1,0 +1,23 @@
+[book]
+title = "Pearity Documentation"
+description = "Version control for AI execution traces"
+authors = ["Pearity"]
+language = "en"
+src = "."
+
+[output.html]
+site-url = "/docs/"
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/pearity/pearity"
+edit-url-template = "https://github.com/pearity/pearity/edit/main/docs/{path}"
+no-section-label = true
+additional-css = ["theme/custom.css"]
+
+[output.html.search]
+enable = true
+limit-results = 20
+use-boolean-and = true
+boost-title = 2
+boost-hierarchy = 1
+boost-paragraph = 1
