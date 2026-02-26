@@ -17,7 +17,22 @@ pub fn run(args: DiffArgs) -> anyhow::Result<()> {
     let pearity_dir = args.path.join(".pearity");
 
     let load_run = |id: &str| -> anyhow::Result<pearity_core::Run> {
-        let path = pearity_dir.join("runs").join(format!("{}.json", id));
+        let runs_dir = pearity_dir.join("runs");
+        let exact = runs_dir.join(format!("{}.json", id));
+        let path = if exact.exists() {
+            exact
+        } else {
+            let mut found = None;
+            for entry in std::fs::read_dir(&runs_dir)? {
+                let entry = entry?;
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if name.ends_with(".json") && !name.contains(".step.") && name.starts_with(id) {
+                    found = Some(entry.path());
+                    break;
+                }
+            }
+            found.ok_or_else(|| anyhow::anyhow!("Run not found: {}", id))?
+        };
         let data = std::fs::read(&path)?;
         Ok(serde_json::from_slice(&data)?)
     };
