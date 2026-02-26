@@ -5,6 +5,7 @@ members = [
     "crates/pearity-providers",
     "crates/pearity-cli",
     "crates/pearity-sdk-core",
+    "crates/pearity-server",
 ]
 
 [workspace.package]

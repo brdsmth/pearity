@@ -2,6 +2,17 @@ import * as crypto from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 import * as zlib from "zlib";
+import { execSync } from "child_process";
+
+function detectGitBranch(): string {
+  try {
+    return execSync("git rev-parse --abbrev-ref HEAD", { stdio: ["pipe", "pipe", "pipe"] })
+      .toString()
+      .trim() || "main";
+  } catch {
+    return "main";
+  }
+}
 
 const LARGE_BLOB_THRESHOLD = 4096;
 
@@ -135,7 +146,7 @@ export class RunContext {
   constructor(options: RunContextOptions = {}) {
     this.inputs = options.inputs ?? {};
     this.config = options.config ?? { name: "sdk-run" };
-    this.branch = options.branch ?? "main";
+    this.branch = options.branch ?? detectGitBranch();
     this.createdAt = new Date().toISOString();
     this.startedAt = Date.now();
     this.pearityDir = options.pearityDir ?? path.join(process.cwd(), ".pearity");

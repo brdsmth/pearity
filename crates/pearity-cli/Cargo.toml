@@ -11,6 +11,7 @@ path = "src/main.rs"
 [dependencies]
 pearity-core     = { path = "../pearity-core" }
 pearity-sdk-core = { path = "../pearity-sdk-core" }
+pearity-server   = { path = "../pearity-server" }
 clap             = { workspace = true }
 tokio            = { workspace = true }
 anyhow           = { workspace = true }

@@ -1,0 +1,19 @@
+[package]
+name = "pearity-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pearity-core = { path = "../pearity-core" }
+axum         = { version = "0.8", features = ["json", "query", "macros"] }
+tower-http   = { version = "0.6", features = ["cors"] }
+rust-embed   = { version = "8", features = ["debug-embed"] }
+mime_guess   = "2"
+open         = "5"
+tokio        = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+anyhow       = { workspace = true }
+tracing      = { workspace = true }
+chrono       = { workspace = true }

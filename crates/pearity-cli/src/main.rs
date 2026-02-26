@@ -35,6 +35,8 @@ enum Commands {
     Tag(commands::tag::TagArgs),
     /// Export a run
     Export(commands::export::ExportArgs),
+    /// Launch the local web UI
+    Ui(commands::ui::UiArgs),
 }
 
 fn main() -> anyhow::Result<()> {
@@ -53,5 +55,6 @@ fn main() -> anyhow::Result<()> {
         Commands::Promote(args) => commands::promote::run(args),
         Commands::Tag(args) => commands::tag::run(args),
         Commands::Export(args) => commands::export::run(args),
+        Commands::Ui(args) => commands::ui::run(args),
     }
 }

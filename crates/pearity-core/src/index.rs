@@ -25,7 +25,7 @@ pub struct RunIndex {
 impl RunIndex {
     pub fn new(pearity_dir: &Path) -> Self {
         Self {
-            index_path: pearity_dir.join("run-index.ndjson"),
+            index_path: pearity_dir.join("index").join("runs.idx"),
         }
     }
 

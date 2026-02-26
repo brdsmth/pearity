@@ -6,10 +6,21 @@ import contextvars
 import gzip
 import hashlib
 import json
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Generator
+
+
+def _detect_git_branch() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            stderr=subprocess.DEVNULL,
+        ).decode().strip() or "main"
+    except Exception:
+        return "main"
 
 # Context variable for the active run (async-safe)
 _active_run: contextvars.ContextVar[RunContext | None] = contextvars.ContextVar(
@@ -103,12 +114,12 @@ class RunContext:
         self,
         inputs: dict[str, Any] | None = None,
         config: dict[str, Any] | None = None,
-        branch: str = "main",
+        branch: str | None = None,
         pearity_dir: str | Path | None = None,
     ) -> None:
         self.inputs = inputs or {}
         self.config = config or {"name": "sdk-run"}
-        self.branch = branch
+        self.branch = branch if branch is not None else _detect_git_branch()
         self.tags: list[str] = []
         self.created_at = datetime.now(timezone.utc).isoformat()
         self._steps: list[StepRecord] = []
@@ -347,7 +358,7 @@ class RunContext:
 def run_context(
     inputs: dict[str, Any] | None = None,
     config: dict[str, Any] | None = None,
-    branch: str = "main",
+    branch: str | None = None,
 ) -> Generator[RunContext, None, None]:
     """Context manager for capturing a run."""
     ctx = RunContext(inputs=inputs, config=config, branch=branch)
